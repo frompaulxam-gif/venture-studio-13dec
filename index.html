@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="theme-color" content="#101114">
+<meta name="referrer" content="no-referrer">
+<title>Navy pinstripe · 13 Dec | Venture Archives</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="review.css?v=1797215602">
+<script defer src="config.js?v=1797215602"></script>
+<script defer src="review.js?v=1797215602"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2 15 8.5 22 9.5 17 14.5 18.2 21.5 12 18 5.8 21.5 7 14.5 2 9.5 9 8.5Z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M4 12L9 17 20 6"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 6H4M9 6H21M3 12H4M9 12H21M3 18H4M9 18H21"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M4 15.5 16.5 3a1.6 1.6 0 012.3 0l2.2 2.2a1.6 1.6 0 010 2.3L8.5 20l-5.5 1zM14.5 5l4.5 4.5"/></symbol>
+</svg>
+<header>
+<div class="top">
+<button id="jump"><svg><use href="#list"/></svg>Jump</button>
+<h1>Navy pinstripe <small>13 Dec</small></h1>
+<button id="status" aria-label="Progress, sync and backup"><b id="tally"></b><span class="sync">Loading</span></button>
+</div>
+<div class="track"><div id="bar"></div></div>
+<nav aria-label="Filter photos">
+<button data-filter="all" aria-pressed="true">All</button>
+<button data-filter="left">Left</button>
+<button data-filter="kept">Kept</button>
+<button data-filter="super" aria-label="Superlikes"><svg><use href="#star"/></svg></button>
+<button data-filter="killed">Killed</button>
+<button data-filter="notes">Notes</button>
+</nav>
+</header>
+<main><p id="loading">Loading photos…</p></main>
+<div id="empty" hidden><p></p><button class="solid" id="all">Show all</button></div>
+<dialog id="groups" aria-label="Jump to a group or photo">
+<div class="head"><h2>Jump to</h2><button class="close">Done</button></div>
+<input type="search" placeholder="Photo number or file name" id="search" aria-label="Photo number or file name">
+<div id="links"></div>
+</dialog>
+<dialog id="summary" aria-label="Progress">
+<div class="head"><h2>Venture Archives</h2><button class="close">Done</button></div>
+<p>Navy pinstripe · 13 December 2026</p>
+<div id="counts"></div>
+<p id="info" role="status"></p>
+<div class="options"><button id="save">Sync now</button><button id="backup">Save backup</button></div>
+</dialog>
+<dialog id="editor" aria-label="Edit notes">
+<div class="head"><h2>Notes</h2><button class="close solid">Done</button></div>
+<div class="editing"><img alt=""><textarea aria-label="Notes for this photo" placeholder="Add a note…" autofocus></textarea></div>
+<span class="sync"></span>
+</dialog>
+<dialog id="zoom" aria-label="Enlarged photo">
+<div class="head"><b id="file"></b><a id="original" target="_blank" rel="noopener">Original</a><button class="close" aria-label="Close photo"><svg><use href="#cross"/></svg></button></div>
+<div id="stage"><div id="plane"><img id="preview" alt=""><img id="full" alt=""></div><button id="retry" hidden>Retry original</button></div>
+<div id="zoomTools"></div>
+</dialog>
+<div role="status" id="undo" hidden><span></span><button>Undo</button></div>
+</body>
+</html>
