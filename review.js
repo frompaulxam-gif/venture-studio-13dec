@@ -152,23 +152,47 @@ function tile(x){
  a.querySelector('.num').textContent=fmt(x.n);
  x.photo.onclick=()=>x.error?loadPhoto(x,true):decide(x,'K');
  const plus=a.querySelector('.plus');plus.setAttribute('aria-label','Enlarge photo '+x.n);plus.onclick=()=>enlarge(x);
- x.img.onload=()=>{x.error=false;x.photo.disabled=false;a.querySelector('.num').textContent=fmt(x.n)};
- x.img.onerror=()=>{if(!x.img.hasAttribute('src'))return;x.error=true;x.photo.disabled=false;a.querySelector('.num').textContent='Retry'};
+ x.img.onload=()=>{doneLoading(x);x.error=false;x.photo.disabled=false;a.querySelector('.num').textContent=fmt(x.n)};
+ x.img.onerror=()=>{doneLoading(x);if(!x.img.hasAttribute('src'))return;x.error=true;x.photo.disabled=false;a.querySelector('.num').textContent='Retry'};
  return a;
 }
+// Keep visible rows ahead of look-ahead previews, including after long jumps.
+const waiting=new Set(),inFlight=new Set();
+let pumping=0;
+function schedule(){
+ if(pumping)return;
+ pumping=setTimeout(()=>{
+  pumping=0;
+  const top=$('header').offsetHeight,bottom=innerHeight;
+  const ranked=[];
+  for(const x of waiting){
+   if(x.el.hidden||x.img.hasAttribute('src')){waiting.delete(x);continue}
+   const r=x.el.getBoundingClientRect();
+   const score=r.bottom<=top?bottom+(top-r.bottom)*2:r.top>=bottom?r.top:Math.max(0,r.top);
+   ranked.push({x,score});
+  }
+  ranked.sort((a,b)=>a.score-b.score);
+  for(const {x,score} of ranked){
+   if(inFlight.size>=(score<bottom?5:3))break;
+   x.img.fetchPriority=score<bottom?'high':'low';loadPhoto(x);
+  }
+ });
+}
+function doneLoading(x){inFlight.delete(x);if(waiting.size)schedule()}
 function loadPhoto(x,retry=false){
- if(!x.img.hasAttribute('src')||retry){x.photo.disabled=true;x.img.src=x.thumb+(retry?'?retry='+Date.now():'')}
+ waiting.delete(x);
+ if(!x.img.hasAttribute('src')||retry){inFlight.add(x);x.photo.disabled=true;x.img.src=x.thumb+(retry?'?retry='+Date.now():'')}
 }
 // Drop distant decoded bitmaps. Thumbnails stay in the browser's own cache.
 const distant=new IntersectionObserver(entries=>{
  for(const e of entries)if(!e.isIntersecting){
   const x=byID.get(e.target.id.slice(6));
-  distant.unobserve(e.target);x.photo.disabled=true;x.img.removeAttribute('src');
+  distant.unobserve(e.target);waiting.delete(x);doneLoading(x);x.photo.disabled=true;x.img.removeAttribute('src');
   aheadPhotos.observe(e.target);
  }
 },{rootMargin:'3200px'});
 const aheadPhotos=new IntersectionObserver(entries=>{
- for(const e of entries)if(e.isIntersecting){const x=byID.get(e.target.id.slice(6));loadPhoto(x);aheadPhotos.unobserve(e.target);distant.observe(e.target)}
+ for(const e of entries)if(e.isIntersecting){const x=byID.get(e.target.id.slice(6));waiting.add(x);aheadPhotos.unobserve(e.target);distant.observe(e.target);schedule()}
 },{rootMargin:navigator.connection?.saveData?'500px':'1500px'});
 function refresh(){
  let visible=0,voted=0;
@@ -219,7 +243,9 @@ function restore(){
  const p=state.progress;if(!p)return;
  const x=byID.get(p.id);if(!x)return;
  filter=matches(p.id,p.filter)?p.filter:'all';refresh();
- go(x.el,Math.max(-1,Math.min(.6,Number(p.offset)/1000||0))*x.el.offsetHeight);
+ const section=sections.get(x.group);
+ if(p.offset>0&&section.items[0]===x)go(section.el);
+ else go(x.el,Math.max(-1,Math.min(.6,Number(p.offset)/1000||0))*x.el.offsetHeight);
 }
 function choose(f){
  follow=false;filter=f;refresh();go(main);setTimeout(remember,140);
@@ -355,7 +381,7 @@ window.addEventListener('storage',e=>{
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 async function boot(){
  history.scrollRestoration='manual';
- feed=await fetch('feed.json?v=1797215602').then(r=>r.json());items=feed.items;
+ feed=await fetch('feed.json?v=1797216864').then(r=>r.json());items=feed.items;
  for(const [i,x] of items.entries()){
   x.n=i+1;x.src='media/'+x.id+'.jpg';x.thumb='thumbs/'+x.id+'.jpg';byID.set(x.id,x);
  }

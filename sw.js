@@ -1,4 +1,4 @@
-const build='1797215602',cacheName='venture13dec-'+build;
+const build='1797216864',cacheName='venture13dec-'+build;
 const base=self.registration.scope;
 const shell=['./','review.css?v='+build,'review.js?v='+build,'config.js?v='+build,'feed.json?v='+build].map(x=>new URL(x,base).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -20,7 +20,7 @@ self.addEventListener('fetch',e=>{
   if(stored&&!home)return stored;
   try{
    const res=await fetch(r);
-   if(res.ok&&grid)await c.put(key,res.clone()).catch(()=>{});
+   if(res.ok&&grid)e.waitUntil(c.put(key,res.clone()).catch(()=>{}));
    return !res.ok&&stored?stored:res;
   }catch(e){if(stored)return stored;throw e}
  })());
